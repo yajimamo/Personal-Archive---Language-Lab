@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#252931">
+  <title>Personal Archive &amp; Language Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 共通ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <path d="M9 7h7M9 11h5"></path>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1 class="brand-title">Personal Archive</h1>
+            <p class="brand-sub">&amp; Language Lab</p>
+          </div>
+        </div>
+        <div class="header-actions" role="group" aria-label="データ保存と読込">
+          <button type="button" class="icon-btn" id="btn-export-json" title="JSON形式で保存" aria-label="JSON形式で保存">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="icon-btn-label">保存</span>
+          </button>
+          <button type="button" class="icon-btn" id="btn-import-json" title="JSONファイルを読込" aria-label="JSONファイルを読込">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="icon-btn-label">読込</span>
+          </button>
+          <input type="file" id="input-import-json" accept=".json,application/json" hidden>
+        </div>
+      </div>
+
+      <!-- 2タブ切替 -->
+      <nav class="tab-nav" role="tablist" aria-label="メインタブ">
+        <button type="button" class="tab-btn is-active" id="tab-nav" role="tab" aria-selected="true" aria-controls="panel-nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>作品ナビ・分析</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-post" role="tab" aria-selected="false" aria-controls="panel-post">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>擬似投稿</span>
+          <span class="tab-badge" id="post-count-badge" hidden>0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== タブ1：作品ナビ・分析 ==================== -->
+      <section id="panel-nav" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-nav">
+        <!-- 1. CSV取込 & サマリーバー -->
+        <section class="card summary-card" aria-label="データ取込とサマリー">
+          <div class="summary-header">
+            <div class="summary-stats" id="summary-stats">
+              <div class="stat-item">
+                <span class="stat-value" id="stat-total">0</span>
+                <span class="stat-label">登録作品</span>
+              </div>
+              <div class="stat-divider" aria-hidden="true"></div>
+              <div class="stat-item">
+                <span class="stat-value stat-done" id="stat-done">0</span>
+                <span class="stat-label">完了 (done)</span>
+              </div>
+              <div class="stat-divider" aria-hidden="true"></div>
+              <div class="stat-item">
+                <span class="stat-value stat-notyet" id="stat-notyet">0</span>
+                <span class="stat-label">未読・未視聴</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-csv-modal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+              <span>CSV取込</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reanalyze">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>再分析</span>
+            </button>
+            <span class="offline-pill" title="外部通信ゼロ・ブラウザ内のみで保存">オフライン動作</span>
+          </div>
+
+          <!-- 未読込時の案内ボックス -->
+          <div class="empty-hero" id="empty-hero">
+            <p class="empty-hero-title">まずは記録CSVを読み込みましょう</p>
+            <p class="empty-hero-desc">
+              <code>data/books_movies.csv</code>（任意で <code>categories.csv</code>）を読み込むと、二重タグ付け・相関分析・気分別レコメンドが使えます。<br>
+              データはブラウザ内（localStorage）にのみ保存され、外部に送信されません。
+            </p>
+            <div class="empty-hero-actions">
+              <button type="button" class="btn btn-primary" id="btn-empty-import-csv">books_movies.csv を選択</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-load-sample">サンプル6件で試す</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 気分セレクター（レコメンド） -->
+        <section class="card section-card" id="mood-section" aria-labelledby="mood-heading">
+          <div class="section-head">
+            <h2 class="section-title" id="mood-heading">
+              <span class="dot dot-accent"></span>気分セレクター
+            </h2>
+            <button type="button" class="link-btn" id="btn-reset-mood">条件リセット</button>
+          </div>
+          <p class="section-desc">見終わった後になりたい気持ちと種別を選ぶと、3つの枠で作品を提案します。</p>
+
+          <div class="selector-group">
+            <p class="selector-label">なりたい気持ち（優先マッチ）</p>
+            <div class="chip-row" id="target-mood-chips" role="group" aria-label="なりたい気持ち"></div>
+          </div>
+
+          <div class="selector-group">
+            <p class="selector-label">種別フィルタ</p>
+            <div class="segmented" id="rec-category-filter" role="group" aria-label="レコメンド種別">
+              <button type="button" class="seg-btn is-active" data-cat="すべて">すべて</button>
+              <button type="button" class="seg-btn" data-cat="本">本</button>
+              <button type="button" class="seg-btn" data-cat="映画">映画</button>
+              <button type="button" class="seg-btn" data-cat="ドラマ">ドラマ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. レコメンド結果エリア（3カード） -->
+        <section class="rec-section" id="rec-section" aria-labelledby="rec-heading">
+          <div class="section-head outside-head">
+            <h2 class="section-title" id="rec-heading">
+              <span class="dot dot-warm"></span>あなたへの3枠提案
+            </h2>
+            <span class="meta-hint" id="rec-status-hint">なりたい気持ちを選択中</span>
+          </div>
+
+          <div class="rec-cards">
+            <!-- 1：傾向から探す新規ジャンル -->
+            <article class="card rec-card rec-card-new" id="rec-slot-new">
+              <div class="rec-card-head">
+                <span class="slot-badge slot-new">1・新規開拓</span>
+                <h3 class="rec-card-title">傾向から探す新規ジャンル</h3>
+              </div>
+              <div class="rec-card-body" id="rec-new-body"></div>
+            </article>
+
+            <!-- 2：積読・リストから（notYet） -->
+            <article class="card rec-card rec-card-priority" id="rec-slot-notyet">
+              <div class="rec-card-head">
+                <span class="slot-badge slot-priority">2・積読リスト</span>
+                <h3 class="rec-card-title">積読・リストから</h3>
+              </div>
+              <div class="rec-card-body" id="rec-notyet-body"></div>
+            </article>
+
+            <!-- 3：過去の名作（done） -->
+            <article class="card rec-card rec-card-done" id="rec-slot-done">
+              <div class="rec-card-head">
+                <span class="slot-badge slot-done">3・振り返り</span>
+                <h3 class="rec-card-title">過去の名作（done）</h3>
+              </div>
+              <div class="rec-card-body" id="rec-done-body"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4. 相関プロファイルエリア（スマホ向けランキングカード表示） -->
+        <section class="card section-card" id="correlation-section" aria-labelledby="corr-heading">
+          <div class="section-head">
+            <h2 class="section-title" id="corr-heading">
+              <span class="dot dot-indigo"></span>相関プロファイル
+            </h2>
+            <span class="meta-hint" id="corr-meta">done集計</span>
+          </div>
+          <p class="section-desc">
+            「客観ジャンル × 感情タグ」の出現回数ランキングです。カードをタップすると該当作品で絞り込めます。
+          </p>
+
+          <!-- 感情別の簡易フィルタ -->
+          <div class="chip-row chip-row-scroll" id="corr-emotion-filter" role="group" aria-label="感情タグで相関を絞り込み"></div>
+
+          <!-- 上位ペアのランキングカード -->
+          <div class="corr-list" id="corr-ranking-list"></div>
+
+          <div class="corr-footer" id="corr-footer" hidden>
+            <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-toggle-corr">もっと見る</button>
+          </div>
+        </section>
+
+        <!-- 5. 作品一覧・検索・タグ編集エリア -->
+        <section class="card section-card" id="library-section" aria-labelledby="lib-heading">
+          <div class="section-head">
+            <h2 class="section-title" id="lib-heading">
+              <span class="dot dot-muted"></span>作品一覧・タグ編集
+            </h2>
+            <span class="meta-hint" id="lib-count">0件</span>
+          </div>
+
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="lib-search" placeholder="タイトル・著者・メモ・タグで検索..." autocomplete="off">
+            <button type="button" class="clear-btn" id="btn-clear-search" aria-label="検索をクリア" hidden>×</button>
+          </div>
+
+          <div class="filter-row">
+            <select id="lib-filter-cat" aria-label="種別で絞り込み">
+              <option value="すべて">種別: すべて</option>
+              <option value="本">本</option>
+              <option value="映画">映画</option>
+              <option value="ドラマ">ドラマ</option>
+              <option value="その他">その他 (none)</option>
+            </select>
+            <select id="lib-filter-status" aria-label="ステータスで絞り込み">
+              <option value="all">状態: すべて</option>
+              <option value="done">完了 (done)</option>
+              <option value="notYet">未読・未視聴 (notYet)</option>
+            </select>
+            <select id="lib-sort" aria-label="並び順">
+              <option value="dateDesc">新しい順</option>
+              <option value="rateDesc">評価が高い順</option>
+              <option value="titleAsc">タイトル順</option>
+            </select>
+          </div>
+
+          <!-- アクティブなタグ絞り込み表示 -->
+          <div class="active-filter-bar" id="active-tag-filter-bar" hidden>
+            <span class="active-filter-label">絞込中:</span>
+            <span id="active-tag-filter-chips"></span>
+            <button type="button" class="link-btn" id="btn-clear-tag-filter">解除</button>
+          </div>
+
+          <div class="work-list" id="work-list"></div>
+
+          <div class="list-footer" id="work-list-footer" hidden>
+            <button type="button" class="btn btn-secondary btn-sm btn-full" id="btn-load-more-works">さらに表示</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== タブ2：擬似投稿（日本語版HelloTalk） ==================== -->
+      <section id="panel-post" class="tab-panel" role="tabpanel" aria-labelledby="tab-post">
+        <!-- 1. 投稿フォーム -->
+        <section class="card section-card" aria-labelledby="post-form-heading">
+          <div class="section-head">
+            <h2 class="section-title" id="post-form-heading">
+              <span class="dot dot-accent"></span>感想を投稿する
+            </h2>
+            <span class="meta-hint">擬似SNS・言語化練習</span>
+          </div>
+          <p class="section-desc">
+            まとまっていなくても大丈夫。投稿すると「共感タイプ」と「問いかけタイプ」の2人の仮想読者からコメントが届きます。
+          </p>
+
+          <form id="post-form" class="post-form">
+            <div class="form-row">
+              <label for="post-work-search" class="form-label">作品を紐づける（任意）</label>
+              <div class="work-autocomplete" id="post-work-autocomplete">
+                <div class="work-autocomplete-input-wrap">
+                  <input type="text" id="post-work-search" placeholder="作品名・著者名を入力して検索..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="post-work-suggest-list">
+                  <button type="button" class="clear-btn" id="btn-clear-post-work" aria-label="紐づけを解除" hidden>×</button>
+                </div>
+                <input type="hidden" id="post-work-id" value="">
+                <ul class="work-suggest-list" id="post-work-suggest-list" role="listbox" hidden></ul>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <span class="form-label">カテゴリ</span>
+              <div class="segmented" id="post-cat-selector" role="group" aria-label="投稿カテゴリ">
+                <button type="button" class="seg-btn is-active" data-post-cat="book">本</button>
+                <button type="button" class="seg-btn" data-post-cat="movie">映画</button>
+                <button type="button" class="seg-btn" data-post-cat="tv">ドラマ</button>
+                <button type="button" class="seg-btn" data-post-cat="other">その他</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="post-body" class="form-label">
+                ひとこと・感想
+                <span class="char-count" id="post-char-count">0字</span>
+              </label>
+              <textarea id="post-body" rows="4" placeholder="気になったセリフ、引っかかったところ、なんとなく残った気持ちなど、そのまま書いてみてください..." required></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-insert-prompt-hint">書き出しヒント</button>
+              <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span>投稿する</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 2. タイムライン -->
+        <section class="timeline-section" aria-labelledby="timeline-heading">
+          <div class="section-head outside-head">
+            <h2 class="section-title" id="timeline-heading">
+              <span class="dot dot-indigo"></span>タイムライン
+            </h2>
+            <span class="meta-hint" id="timeline-count">0件</span>
+          </div>
+
+          <div class="timeline-list" id="timeline-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Personal Archive &amp; Language Lab — Phase 1（ローカル完結・外部通信ゼロ）</p>
+    </footer>
+  </div>
+
+  <!-- ==================== モーダル：CSVインポート ==================== -->
+  <div class="modal-backdrop" id="modal-csv" hidden role="dialog" aria-modal="true" aria-labelledby="modal-csv-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-csv-title">CSVデータをインポート</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-csv" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="input-csv-works" class="form-label">books_movies.csv（必須）</label>
+          <input type="file" id="input-csv-works" accept=".csv,text/csv" class="file-input">
+          <p class="field-hint" id="csv-works-hint">UTF-8 CSVを選択してください（メモ内改行・\rにも対応）</p>
+        </div>
+        <div class="form-row">
+          <label for="input-csv-categories" class="form-label">categories.csv（任意）</label>
+          <input type="file" id="input-csv-categories" accept=".csv,text/csv" class="file-input">
+          <p class="field-hint">未選択時は「本=book / 映画=movie / ドラマ=tv」の標準対応を使います。</p>
+        </div>
+        <div class="form-row" id="csv-mode-row">
+          <span class="form-label">既存データがある場合の取り込み方法</span>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="csv-mode" value="merge" checked>
+              <div>
+                <strong>マージ（おすすめ）</strong>
+                <span>既存の手動タグ・編集を保持しつつ、新しい作品や更新項目を追加します。</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="csv-mode" value="overwrite">
+              <div>
+                <strong>上書き</strong>
+                <span>現在の作品リストを破棄し、CSVの内容からタグを再生成します。</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-csv">キャンセル</button>
+        <button type="button" class="btn btn-primary" id="btn-execute-csv-import" disabled>取り込んで分析</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：タグ編集 ==================== -->
+  <div class="modal-backdrop" id="modal-edit-work" hidden role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-edit-title">作品タグ編集</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-edit-work" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="edit-work-meta" id="edit-work-meta"></div>
+
+        <div class="form-row">
+          <span class="form-label">客観タグ（ジャンル・特徴）</span>
+          <div class="editable-tags" id="edit-obj-tags"></div>
+          <div class="tag-add-row">
+            <input type="text" id="input-add-obj-tag" placeholder="客観タグを追加（例：ミステリー）" list="datalist-obj-tags">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-obj-tag">追加</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <span class="form-label">主観タグ（感情タグ）</span>
+          <div class="editable-tags" id="edit-emo-tags"></div>
+          <div class="tag-add-row">
+            <input type="text" id="input-add-emo-tag" placeholder="感情タグを追加（例：刺さる・共感）" list="datalist-emo-tags">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-emo-tag">追加</button>
+          </div>
+          <div class="quick-tag-palette" id="quick-emo-palette"></div>
+        </div>
+
+        <div class="form-row">
+          <span class="form-label">感想・メモ</span>
+          <div class="note-preview-box" id="edit-work-note"></div>
+        </div>
+      </div>
+      <div class="modal-foot space-between">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-auto-retag-one">この作品を自動再タグ</button>
+        <div class="foot-right">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-edit-work">閉じる</button>
+          <button type="button" class="btn btn-primary" id="btn-save-work-tags">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datalists for tag autocomplete -->
+  <datalist id="datalist-obj-tags"></datalist>
+  <datalist id="datalist-emo-tags"></datalist>
+
+  <!-- トースト通知 -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts（file:// でも動作するよう通常スクリプトで読み込み） -->
+  <script src="js/ai_adapters.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
